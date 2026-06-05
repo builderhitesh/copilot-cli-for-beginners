@@ -67,4 +67,24 @@ public class BookCollectionTests : IDisposable
         var result = _collection.RemoveBook("Nonexistent Book");
         Assert.False(result);
     }
+
+    [Fact]
+    public void FindByTitle_ShouldFindPartialCaseInsensitive()
+    {
+        _collection.AddBook("The Old Man and the Sea", "Ernest Hemingway", 1952);
+        var results = _collection.FindByTitle("old man");
+
+        Assert.Single(results);
+        Assert.Equal("The Old Man and the Sea", results[0].Title);
+    }
+
+    [Fact]
+    public void FindByAuthor_ShouldFindPartialCaseInsensitive()
+    {
+        _collection.AddBook("1984", "George Orwell", 1949);
+        var results = _collection.FindByAuthor("orwell");
+
+        Assert.Single(results);
+        Assert.Equal("George Orwell", results[0].Author);
+    }
 }

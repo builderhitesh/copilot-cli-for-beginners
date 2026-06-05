@@ -60,6 +60,15 @@ public class BookCollection
     {
         return _books.Find(b => b.Title.Equals(title, StringComparison.OrdinalIgnoreCase));
     }
+    
+    // Returns all books whose title contains the query (case-insensitive)
+    public List<Book> FindByTitle(string titleQuery)
+    {
+        if (string.IsNullOrWhiteSpace(titleQuery)) return new List<Book>();
+        return _books
+            .Where(b => b.Title.Contains(titleQuery, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+    }
 
     public bool MarkAsRead(string title)
     {
@@ -81,8 +90,9 @@ public class BookCollection
 
     public List<Book> FindByAuthor(string author)
     {
+        if (string.IsNullOrWhiteSpace(author)) return new List<Book>();
         return _books
-            .Where(b => b.Author.Equals(author, StringComparison.OrdinalIgnoreCase))
+            .Where(b => b.Author.Contains(author, StringComparison.OrdinalIgnoreCase))
             .ToList();
     }
 }

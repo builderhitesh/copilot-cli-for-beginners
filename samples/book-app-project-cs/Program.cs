@@ -75,6 +75,45 @@ void HandleFind()
     ShowBooks(books);
 }
 
+void HandleSearch(string[] args)
+{
+    string mode = args.Length >= 2 ? args[1].ToLower() : "";
+
+    if (mode == "title")
+    {
+        Console.Write("Title query: ");
+        var query = Console.ReadLine()?.Trim() ?? "";
+        var books = collection.FindByTitle(query);
+        ShowBooks(books);
+        return;
+    }
+
+    if (mode == "author")
+    {
+        Console.Write("Author query: ");
+        var query = Console.ReadLine()?.Trim() ?? "";
+        var books = collection.FindByAuthor(query);
+        ShowBooks(books);
+        return;
+    }
+
+    // Interactive fallback
+    Console.Write("Search by (title/author): ");
+    var choice = Console.ReadLine()?.Trim().ToLower() ?? "";
+    if (choice == "title")
+    {
+        Console.Write("Title query: ");
+        var query = Console.ReadLine()?.Trim() ?? "";
+        ShowBooks(collection.FindByTitle(query));
+    }
+    else
+    {
+        Console.Write("Author query: ");
+        var query = Console.ReadLine()?.Trim() ?? "";
+        ShowBooks(collection.FindByAuthor(query));
+    }
+}
+
 void ShowHelp()
 {
     Console.WriteLine("""
@@ -82,11 +121,12 @@ void ShowHelp()
     Book Collection Helper
 
     Commands:
-      list     - Show all books
-      add      - Add a new book
-      remove   - Remove a book by title
-      find     - Find books by author
-      help     - Show this help message
+      list              - Show all books
+      add               - Add a new book
+      remove            - Remove a book by title
+      find              - Find books by author
+      search [title|author] - Search books by title or author (supports partial, case-insensitive)
+      help              - Show this help message
     """);
 }
 
@@ -111,6 +151,9 @@ switch (command)
         break;
     case "find":
         HandleFind();
+        break;
+    case "search":
+        HandleSearch(args);
         break;
     case "help":
         ShowHelp();
