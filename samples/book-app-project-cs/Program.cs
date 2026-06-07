@@ -59,9 +59,24 @@ void HandleRemove()
 
     Console.Write("Enter the title of the book to remove: ");
     var title = Console.ReadLine()?.Trim() ?? "";
-    collection.RemoveBook(title);
+    var book = collection.FindBookByTitle(title);
+    if (book is null)
+    {
+        Console.WriteLine("\nNo book found with that title.\n");
+        return;
+    }
 
-    Console.WriteLine("\nBook removed if it existed.\n");
+    Console.Write($"Found \"{book.Title}\" by {book.Author}. Remove? (y/N): ");
+    var confirm = Console.ReadLine()?.Trim().ToLower();
+    if (confirm == "y" || confirm == "yes")
+    {
+        var removed = collection.RemoveBook(title);
+        Console.WriteLine(removed ? "\nBook removed.\n" : "\nFailed to remove book.\n");
+    }
+    else
+    {
+        Console.WriteLine("\nAborted.\n");
+    }
 }
 
 void HandleFind()
