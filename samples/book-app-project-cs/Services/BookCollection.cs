@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.IO;
 using BookApp.Models;
 
 namespace BookApp.Services;
@@ -6,7 +7,9 @@ namespace BookApp.Services;
 public class BookCollection
 {
     private readonly string _dataFile;
-    private List<Book> _books = [];
+    private List<Book> _books = new List<Book>();
+
+    private readonly object _fileLock = new();
 
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -27,23 +30,47 @@ public class BookCollection
         try
         {
             var json = File.ReadAllText(_dataFile);
-            _books = JsonSerializer.Deserialize<List<Book>>(json, JsonOptions) ?? [];
+            _books = JsonSerializer.Deserialize<List<Book>>(json, JsonOptions) ?? new List<Book>();
         }
         catch (FileNotFoundException)
         {
-            _books = [];
+            _books = new List<Book>();
         }
         catch (JsonException)
         {
             Console.WriteLine("Warning: data.json is corrupted. Starting with empty collection.");
-            _books = [];
+            _books = new List<Book>();
+        }
+        catch (IOException ex)
+        {
+            Console.WriteLine($"Error reading data file: {ex.Message}");
+            _books = new List<Book>();
         }
     }
 
     private void SaveBooks()
     {
-        var json = JsonSerializer.Serialize(_books, JsonOptions);
-        File.WriteAllText(_dataFile, json);
+        lock (_fileLock)
+        {
+            try
+            {
+                var tempFile = Path.GetTempFileName();
+                var json = JsonSerializer.Serialize(_books, JsonOptions);
+                File.WriteAllText(tempFile, json);
+                if (File.Exists(_dataFile))
+                {
+                    File.Replace(tempFile, _dataFile, null);
+                }
+                else
+                {
+                    File.Move(tempFile, _dataFile);
+                }
+            }
+            catch (IOException ex)
+            {
+                Console.WriteLine($"Error saving data file: {ex.Message}");
+            }
+        }
     }
 
     public Book AddBook(string title, string author, int year)
