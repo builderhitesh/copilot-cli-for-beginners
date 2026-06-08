@@ -9,7 +9,7 @@ public class BookCollectionTests : IDisposable
 
     public BookCollectionTests()
     {
-        _tempFile = Path.GetTempFileName();
+        _tempFile = Path.Combine(AppContext.BaseDirectory, Guid.NewGuid().ToString() + ".json");
         File.WriteAllText(_tempFile, "[]");
         _collection = new BookCollection(_tempFile);
     }
